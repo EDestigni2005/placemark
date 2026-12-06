@@ -12,6 +12,7 @@ import android.view.Menu
 import android.view.MenuItem
 import ie.setu.placemark.R
 import androidx.core.content.IntentCompat
+import kotlin.random.Random
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
@@ -46,6 +47,7 @@ class PlacemarkActivity : AppCompatActivity() {
             placemark.description = binding.placemarkDescription.text.toString()
 
             if (placemark.title.isNotEmpty() && placemark.description.isNotEmpty()){
+                placemark.id = Random.nextLong()
                 app.placemarks.add(placemark.copy())
                 i("add button pressed: $placemark")
                 for (i in app.placemarks.indices){
