@@ -12,6 +12,10 @@ import ie.setu.placemark.R
 import ie.setu.placemark.adapters.PlacemarkAdapter
 import ie.setu.placemark.databinding.ActivityPlacemarkListBinding
 import ie.setu.placemark.main.MainApp
+import ie.setu.placemark.adapters.OnMarkListener
+import ie.setu.placemark.models.PlacemarkModel
+import timber.log.Timber
+import androidx.appcompat.app.AlertDialog
 
 class PlacemarkListActivity : AppCompatActivity() {
 
@@ -29,7 +33,38 @@ class PlacemarkListActivity : AppCompatActivity() {
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
-        binding.recyclerView.adapter = PlacemarkAdapter(app.placemarks)
+        binding.recyclerView.adapter = PlacemarkAdapter(
+            app.placemarks.findAll(),
+            object : OnMarkListener {
+                override fun onMarkClick(mark: PlacemarkModel) {
+                    val launcherIntent =
+                        Intent(this@PlacemarkListActivity, PlacemarkActivity::class.java)
+
+                    launcherIntent.putExtra("placemark_edit", mark)
+                    getResult.launch(launcherIntent)
+                }
+
+                override fun onMarkLongClick(mark: PlacemarkModel): Boolean {
+                    AlertDialog.Builder(this@PlacemarkListActivity)
+                        .setTitle("Delete Parking")
+                        .setMessage("Are you sure you want to delete ${mark.title}?")
+                        .setPositiveButton("Delete") { _, _ ->
+                            val index = app.placemarks.findAll().indexOfFirst {
+                                it.id == mark.id
+                            }
+
+                            if (index != -1) {
+                                app.placemarks.delete(mark)
+                                binding.recyclerView.adapter?.notifyItemRemoved(index)
+                            }
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+
+                    return true
+                }
+            }
+        )
 
     }
 
@@ -48,10 +83,12 @@ class PlacemarkListActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private val getResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){
-        if (it.resultCode == Activity.RESULT_OK){
-            (binding.recyclerView.adapter)?.
-                    notifyItemRangeChanged(0,app.placemarks.size)
+    private val getResult =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) {
+            if (it.resultCode == Activity.RESULT_OK) {
+                binding.recyclerView.adapter?.notifyDataSetChanged()
+            }
         }
-    }
 }

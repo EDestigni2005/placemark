@@ -7,4 +7,10 @@
         android:icon="@android:drawable/ic_menu_add"
         android:title="@string/menu_addPlacemark"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/item_delete_all"
+        android:title="Delete All"
+        app:showAsAction="never" />
+
 </menu>

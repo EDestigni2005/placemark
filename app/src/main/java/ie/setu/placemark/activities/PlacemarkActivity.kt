@@ -11,10 +11,13 @@ import timber.log.Timber.i
 import android.view.Menu
 import android.view.MenuItem
 import ie.setu.placemark.R
+import androidx.core.content.IntentCompat
+import kotlin.random.Random
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
     var placemark = PlacemarkModel()
+    var editMode = false
     lateinit var app : MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,16 +29,33 @@ class PlacemarkActivity : AppCompatActivity() {
         app = application as MainApp
         i("Placemark activity started")
 
+        val markToEdit = IntentCompat.getParcelableExtra(
+            intent,
+            "placemark_edit",
+            PlacemarkModel::class.java
+        )
+
+        if(markToEdit != null) {
+            placemark = markToEdit
+            binding.placemarkTitle.setText(placemark.title)
+            binding.placemarkDescription.setText(placemark.description)
+
+            editMode = true
+            binding.btnAdd.text = "Update Parking"
+        }
+
         binding.btnAdd.setOnClickListener{
             placemark.title = binding.placemarkTitle.text.toString()
             placemark.description = binding.placemarkDescription.text.toString()
 
             if (placemark.title.isNotEmpty() && placemark.description.isNotEmpty()){
-                app.placemarks.add(placemark.copy())
-                i("add button pressed: $placemark")
-                for (i in app.placemarks.indices){
-                    i("Placemark[$i}:${this.app.placemarks[i]}")
+                if(editMode) {
+                    app.placemarks.update(placemark)
+                } else {
+                    app.placemarks.create(placemark)
                 }
+
+                i("Saved placemark: $placemark")
                 setResult(RESULT_OK)
                 finish()
             }
