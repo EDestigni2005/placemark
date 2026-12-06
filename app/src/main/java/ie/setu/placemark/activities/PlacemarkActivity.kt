@@ -17,6 +17,7 @@ import kotlin.random.Random
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
     var placemark = PlacemarkModel()
+    var editMode = false
     lateinit var app : MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +40,8 @@ class PlacemarkActivity : AppCompatActivity() {
             binding.placemarkTitle.setText(placemark.title)
             binding.placemarkDescription.setText(placemark.description)
 
-            binding.btnAdd.isEnabled = false
+            editMode = true
+            binding.btnAdd.text = "Update Parking"
         }
 
         binding.btnAdd.setOnClickListener{
@@ -47,9 +49,25 @@ class PlacemarkActivity : AppCompatActivity() {
             placemark.description = binding.placemarkDescription.text.toString()
 
             if (placemark.title.isNotEmpty() && placemark.description.isNotEmpty()){
-                placemark.id = Random.nextLong()
-                app.placemarks.add(placemark.copy())
-                i("add button pressed: $placemark")
+                if(editMode) {
+                    val existingMark = app.placemarks.find {
+                        it.id == placemark.id
+                    }
+
+                    if (existingMark == null) {
+                        Toast.makeText(this, "Parking entry not found", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+
+                    existingMark.title = placemark.title
+                    existingMark.description = placemark.description
+                } else {
+                    placemark.id = Random.nextLong()
+                    app.placemarks.add(placemark.copy())
+                }
+
+                i("Saved placemark: $placemark")
+
                 for (i in app.placemarks.indices){
                     i("Placemark[$i}:${this.app.placemarks[i]}")
                 }
