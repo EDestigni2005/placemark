@@ -36,7 +36,11 @@ class PlacemarkListActivity : AppCompatActivity() {
             app.placemarks,
             object : OnMarkListener {
                 override fun onMarkClick(mark: PlacemarkModel) {
-                    Timber.i("Tapped: ${mark.title}")
+                    val launcherIntent =
+                        Intent(this@PlacemarkListActivity, PlacemarkActivity::class.java)
+
+                    launcherIntent.putExtra("placemark_edit", mark)
+                    getResult.launch(launcherIntent)
                 }
 
                 override fun onMarkLongClick(mark: PlacemarkModel): Boolean {

@@ -11,6 +11,7 @@ import timber.log.Timber.i
 import android.view.Menu
 import android.view.MenuItem
 import ie.setu.placemark.R
+import androidx.core.content.IntentCompat
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
@@ -25,6 +26,20 @@ class PlacemarkActivity : AppCompatActivity() {
 
         app = application as MainApp
         i("Placemark activity started")
+
+        val markToEdit = IntentCompat.getParcelableExtra(
+            intent,
+            "placemark_edit",
+            PlacemarkModel::class.java
+        )
+
+        if(markToEdit != null) {
+            placemark = markToEdit
+            binding.placemarkTitle.setText(placemark.title)
+            binding.placemarkDescription.setText(placemark.description)
+
+            binding.btnAdd.isEnabled = false
+        }
 
         binding.btnAdd.setOnClickListener{
             placemark.title = binding.placemarkTitle.text.toString()
