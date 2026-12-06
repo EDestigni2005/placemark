@@ -50,27 +50,12 @@ class PlacemarkActivity : AppCompatActivity() {
 
             if (placemark.title.isNotEmpty() && placemark.description.isNotEmpty()){
                 if(editMode) {
-                    val existingMark = app.placemarks.find {
-                        it.id == placemark.id
-                    }
-
-                    if (existingMark == null) {
-                        Toast.makeText(this, "Parking entry not found", Toast.LENGTH_SHORT).show()
-                        return@setOnClickListener
-                    }
-
-                    existingMark.title = placemark.title
-                    existingMark.description = placemark.description
+                    app.placemarks.update(placemark)
                 } else {
-                    placemark.id = Random.nextLong()
-                    app.placemarks.add(placemark.copy())
+                    app.placemarks.create(placemark)
                 }
 
                 i("Saved placemark: $placemark")
-
-                for (i in app.placemarks.indices){
-                    i("Placemark[$i}:${this.app.placemarks[i]}")
-                }
                 setResult(RESULT_OK)
                 finish()
             }

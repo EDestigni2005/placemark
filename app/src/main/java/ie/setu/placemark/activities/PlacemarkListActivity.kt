@@ -34,7 +34,7 @@ class PlacemarkListActivity : AppCompatActivity() {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = PlacemarkAdapter(
-            app.placemarks,
+            app.placemarks.findAll(),
             object : OnMarkListener {
                 override fun onMarkClick(mark: PlacemarkModel) {
                     val launcherIntent =
@@ -49,14 +49,13 @@ class PlacemarkListActivity : AppCompatActivity() {
                         .setTitle("Delete Parking")
                         .setMessage("Are you sure you want to delete ${mark.title}?")
                         .setPositiveButton("Delete") { _, _ ->
-                            val index = app.placemarks.indexOfFirst {
+                            val index = app.placemarks.findAll().indexOfFirst {
                                 it.id == mark.id
                             }
 
                             if (index != -1) {
-                                app.placemarks.removeAt(index)
-                                binding.recyclerView.adapter
-                                    ?.notifyItemRemoved(index)
+                                app.placemarks.delete(mark)
+                                binding.recyclerView.adapter?.notifyItemRemoved(index)
                             }
                         }
                         .setNegativeButton("Cancel", null)
@@ -84,10 +83,12 @@ class PlacemarkListActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private val getResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){
-        if (it.resultCode == Activity.RESULT_OK){
-            (binding.recyclerView.adapter)?.
-                    notifyItemRangeChanged(0,app.placemarks.size)
+    private val getResult =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) {
+            if (it.resultCode == Activity.RESULT_OK) {
+                binding.recyclerView.adapter?.notifyDataSetChanged()
+            }
         }
-    }
 }
