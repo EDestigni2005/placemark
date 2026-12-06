@@ -15,6 +15,7 @@ import ie.setu.placemark.main.MainApp
 import ie.setu.placemark.adapters.OnMarkListener
 import ie.setu.placemark.models.PlacemarkModel
 import timber.log.Timber
+import androidx.appcompat.app.AlertDialog
 
 class PlacemarkListActivity : AppCompatActivity() {
 
@@ -44,7 +45,23 @@ class PlacemarkListActivity : AppCompatActivity() {
                 }
 
                 override fun onMarkLongClick(mark: PlacemarkModel): Boolean {
-                    Timber.i("Long pressed: ${mark.title}")
+                    AlertDialog.Builder(this@PlacemarkListActivity)
+                        .setTitle("Delete Parking")
+                        .setMessage("Are you sure you want to delete ${mark.title}?")
+                        .setPositiveButton("Delete") { _, _ ->
+                            val index = app.placemarks.indexOfFirst {
+                                it.id == mark.id
+                            }
+
+                            if (index != -1) {
+                                app.placemarks.removeAt(index)
+                                binding.recyclerView.adapter
+                                    ?.notifyItemRemoved(index)
+                            }
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+
                     return true
                 }
             }
