@@ -6,8 +6,10 @@ import androidx.recyclerview.widget.RecyclerView
 import ie.setu.placemark.databinding.CardPlacemarkBinding
 import ie.setu.placemark.models.PlacemarkModel
 
+
 class PlacemarkAdapter(
-    private var placemarks: List<PlacemarkModel>
+    private var placemarks: List<PlacemarkModel>,
+    private val listener: OnMarkListener
 ) : RecyclerView.Adapter<PlacemarkAdapter.MainHolder>() {
 
     override fun onCreateViewHolder(
@@ -25,6 +27,14 @@ class PlacemarkAdapter(
     override fun onBindViewHolder(holder: MainHolder, position: Int) {
         val placemark = placemarks[position]
         holder.bind(placemark)
+
+        holder.itemView.setOnClickListener {
+            listener.onMarkClick(placemark)
+        }
+
+        holder.itemView.setOnLongClickListener{
+            listener.onMarkLongClick(placemark)
+        }
     }
 
     override fun getItemCount(): Int = placemarks.size

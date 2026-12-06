@@ -12,6 +12,9 @@ import ie.setu.placemark.R
 import ie.setu.placemark.adapters.PlacemarkAdapter
 import ie.setu.placemark.databinding.ActivityPlacemarkListBinding
 import ie.setu.placemark.main.MainApp
+import ie.setu.placemark.adapters.OnMarkListener
+import ie.setu.placemark.models.PlacemarkModel
+import timber.log.Timber
 
 class PlacemarkListActivity : AppCompatActivity() {
 
@@ -29,7 +32,19 @@ class PlacemarkListActivity : AppCompatActivity() {
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
-        binding.recyclerView.adapter = PlacemarkAdapter(app.placemarks)
+        binding.recyclerView.adapter = PlacemarkAdapter(
+            app.placemarks,
+            object : OnMarkListener {
+                override fun onMarkClick(mark: PlacemarkModel) {
+                    Timber.i("Tapped: ${mark.title}")
+                }
+
+                override fun onMarkLongClick(mark: PlacemarkModel): Boolean {
+                    Timber.i("Long pressed: ${mark.title}")
+                    return true
+                }
+            }
+        )
 
     }
 
