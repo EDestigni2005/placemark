@@ -7,5 +7,6 @@ import kotlinx.parcelize.Parcelize
 data class PlacemarkModel(
     var title: String = "",
     var description: String = "",
-    var id: Long = 0
+    var id: Long = 0,
+    var pricePerHour: Double = 0.0
 ) : Parcelable

@@ -71,6 +71,19 @@
                     android:textColorHint="@color/appHint"
                     android:textSize="16sp" />
 
+                <EditText
+                    android:id="@+id/parkingPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:hint="@string/hint_parkingPrice"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:padding="8dp"
+                    android:textColor="@color/appText"
+                    android:textColorHint="@color/appHint"
+                    android:textSize="16sp" />
+
 
                 <Button
                     android:id="@+id/btnAdd"
