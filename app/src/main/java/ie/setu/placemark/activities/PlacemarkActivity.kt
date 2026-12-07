@@ -14,12 +14,26 @@ import ie.setu.placemark.R
 import androidx.core.content.IntentCompat
 import kotlin.random.Random
 import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
     var placemark = PlacemarkModel()
     var editMode = false
     lateinit var app : MainApp
+
+    private val mapPicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val data = result.data ?: return@registerForActivityResult
+
+            placemark.latitude = data.getDoubleExtra("latitude", 0.0)
+            placemark.longitude = data.getDoubleExtra("longitude", 0.0)
+
+            binding.chooseLocation.setText(R.string.location_selected)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +63,7 @@ class PlacemarkActivity : AppCompatActivity() {
 
         binding.chooseLocation.setOnClickListener {
             val mapIntent = Intent(this, MapPickerActivity::class.java)
-            startActivity(mapIntent)
+            mapPicker.launch(mapIntent)
         }
 
         binding.btnAdd.setOnClickListener{

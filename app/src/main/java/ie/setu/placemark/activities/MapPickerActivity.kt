@@ -11,6 +11,8 @@ import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import android.content.Intent
+import android.widget.Button
 
 class MapPickerActivity : AppCompatActivity() {
 
@@ -46,6 +48,18 @@ class MapPickerActivity : AppCompatActivity() {
         }
 
         map.overlays.add(MapEventsOverlay(receiver))
+
+        findViewById<Button>(R.id.confirmLocationButton)
+            .setOnClickListener {
+                val point = selectedPoint ?: return@setOnClickListener
+
+                val result = Intent()
+                result.putExtra("latitude", point.latitude)
+                result.putExtra("longitude", point.longitude)
+
+                setResult(RESULT_OK, result)
+                finish()
+            }
     }
 
     override fun onResume() {
@@ -75,5 +89,7 @@ class MapPickerActivity : AppCompatActivity() {
         marker?.position = point
         marker?.title = "Selected parking location"
         map.invalidate()
+
+        findViewById<Button>(R.id.confirmLocationButton).isEnabled = true
     }
 }

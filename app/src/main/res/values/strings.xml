@@ -13,5 +13,8 @@
     <string name="hint_parkingPrice">Hourly rate in euro (0 for free)</string>
     <string name="error_parking_price">Enter a valid hourly rate, such as 2.50, or 0 for free</string>
     <string name="parking_price_display">€%1$.2f per hour</string>
+
     <string name="button_chooseLocation">Choose Parking Location</string>
+    <string name="button_confirmLocation">Use This Location</string>
+    <string name="location_selected">Location Selected — Change</string>
 </resources>

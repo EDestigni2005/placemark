@@ -24,6 +24,8 @@ class PlacemarkMemStore : PlacemarkStore {
             existingMark.title = placemark.title
             existingMark.description = placemark.description
             existingMark.pricePerHour = placemark.pricePerHour
+            existingMark.latitude = placemark.latitude
+            existingMark.longitude = placemark.longitude
         }
     }
 
