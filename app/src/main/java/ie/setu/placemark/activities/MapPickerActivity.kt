@@ -14,6 +14,11 @@ import org.osmdroid.views.overlay.Marker
 import android.content.Intent
 import android.widget.Button
 import ie.setu.placemark.main.MainApp
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
 
 class MapPickerActivity : AppCompatActivity() {
 
@@ -44,6 +49,25 @@ class MapPickerActivity : AppCompatActivity() {
         }
 
         map.invalidate()
+    }
+
+    private val locationPermissionRequest = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted =
+            permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarseGranted =
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+        if (fineGranted || coarseGranted) {
+            useCurrentLocation()
+        } else {
+            Toast.makeText(
+                this,
+                "Location permission denied. You can still select a point manually.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +106,10 @@ class MapPickerActivity : AppCompatActivity() {
 
         map.overlays.add(MapEventsOverlay(receiver))
         showExistingMarkers()
+
+        findViewById<Button>(R.id.myLocationButton).setOnClickListener {
+            useCurrentLocation()
+        }
 
         findViewById<Button>(R.id.confirmLocationButton)
             .setOnClickListener {
@@ -125,5 +153,29 @@ class MapPickerActivity : AppCompatActivity() {
         map.invalidate()
 
         findViewById<Button>(R.id.confirmLocationButton).isEnabled = true
+    }
+
+    private fun useCurrentLocation() {
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val coarseGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!fineGranted && !coarseGranted) {
+            locationPermissionRequest.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+            return
+        }
+
+        Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
     }
 }
