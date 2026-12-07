@@ -74,12 +74,29 @@ class PlacemarkListActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when(item.itemId){
+        when (item.itemId) {
             R.id.item_add -> {
-                val launcherIntent = Intent(this, PlacemarkActivity::class.java)
+                val launcherIntent =
+                    Intent(this, PlacemarkActivity::class.java)
                 getResult.launch(launcherIntent)
+                return true
+            }
+
+            R.id.item_delete_all -> {
+                AlertDialog.Builder(this)
+                    .setTitle("Delete all saved parking?")
+                    .setMessage("This will remove all your saved parking entries.")
+                    .setPositiveButton("Delete All") { _, _ ->
+                        app.placemarks.deleteAll()
+                        binding.recyclerView.adapter?.notifyDataSetChanged()
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+
+                return true
             }
         }
+
         return super.onOptionsItemSelected(item)
     }
 

@@ -62,6 +62,11 @@ class PlacemarkJSONStore(private val file: File) : PlacemarkStore {
         save()
     }
 
+    override fun deleteAll() {
+        placemarks.clear()
+        save()
+    }
+
     private fun save() {
         file.parentFile?.mkdirs()
         file.writeText(gson.toJson(placemarks))

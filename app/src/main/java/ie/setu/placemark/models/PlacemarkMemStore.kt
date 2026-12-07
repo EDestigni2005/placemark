@@ -35,6 +35,10 @@ class PlacemarkMemStore : PlacemarkStore {
         }
     }
 
+    override fun deleteAll() {
+        placemarks.clear()
+    }
+
 
 
 }
