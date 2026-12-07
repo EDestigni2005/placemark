@@ -11,4 +11,5 @@
     <string name="button_updateParking">Update Parking</string>
     <string name="error_parking_details">Please enter a parking name and notes</string>
     <string name="hint_parkingPrice">Hourly rate in euro (0 for free)</string>
+    <string name="error_parking_price">Enter a valid hourly rate, such as 2.50, or 0 for free</string>
 </resources>

@@ -23,6 +23,7 @@ class PlacemarkMemStore : PlacemarkStore {
         if (existingMark != null) {
             existingMark.title = placemark.title
             existingMark.description = placemark.description
+            existingMark.pricePerHour = placemark.pricePerHour
         }
     }
 
