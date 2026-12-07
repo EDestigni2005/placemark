@@ -19,12 +19,15 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.activity.result.contract.ActivityResultContracts
+import android.location.LocationManager
+import android.os.CancellationSignal
 
 class MapPickerActivity : AppCompatActivity() {
 
     private lateinit var map: MapView
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
+    private var locationRequest: CancellationSignal? = null
 
     private fun showExistingMarkers() {
         val app = application as MainApp
@@ -130,6 +133,8 @@ class MapPickerActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        locationRequest?.cancel()
+        locationRequest = null
         map.onPause()
         super.onPause()
     }
@@ -176,6 +181,49 @@ class MapPickerActivity : AppCompatActivity() {
             return
         }
 
-        Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
+        val locationManager = getSystemService(LocationManager::class.java)
+        val providers = locationManager.getProviders(true)
+
+        val provider = when {
+            fineGranted && providers.contains(LocationManager.GPS_PROVIDER) ->
+                LocationManager.GPS_PROVIDER
+
+            providers.contains(LocationManager.NETWORK_PROVIDER) ->
+                LocationManager.NETWORK_PROVIDER
+
+            else -> {
+                Toast.makeText(
+                    this,
+                    "No suitable location provider is enabled. Check device location settings or select a point manually.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return
+            }
+        }
+
+        locationRequest?.cancel()
+        val cancellation = CancellationSignal()
+        locationRequest = cancellation
+
+        Toast.makeText(this, "Finding your location…", Toast.LENGTH_SHORT).show()
+
+        locationManager.getCurrentLocation(
+            provider,
+            cancellation,
+            mainExecutor
+        ) { location ->
+            if (location == null) {
+                Toast.makeText(
+                    this,
+                    "Could not find your location. Try again or select a point manually.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                val point = GeoPoint(location.latitude, location.longitude)
+                setSelectedPoint(point)
+                map.controller.setZoom(18.0)
+                map.controller.animateTo(point)
+            }
+        }
     }
 }
