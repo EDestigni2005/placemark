@@ -3,6 +3,9 @@ package ie.setu.placemark.models
 import java.io.File
 import kotlin.random.Random
 import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+
+
 
 class PlacemarkJSONStore(private val file: File) : PlacemarkStore {
 
@@ -10,6 +13,21 @@ class PlacemarkJSONStore(private val file: File) : PlacemarkStore {
     private val gson = GsonBuilder()
         .setPrettyPrinting()
         .create()
+    init {
+        load()
+    }
+
+    private fun load() {
+        if (!file.exists()) return
+
+        val type = object : TypeToken<ArrayList<PlacemarkModel>>() {}.type
+
+        val loaded: ArrayList<PlacemarkModel> =
+            gson.fromJson(file.readText(), type) ?: arrayListOf()
+
+        placemarks.clear()
+        placemarks.addAll(loaded)
+    }
 
     override fun findAll(): List<PlacemarkModel> {
         return placemarks
