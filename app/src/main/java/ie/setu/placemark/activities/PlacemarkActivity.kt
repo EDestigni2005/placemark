@@ -63,7 +63,7 @@ class PlacemarkActivity : AppCompatActivity() {
 
             editMode = true
             binding.btnAdd.setText(R.string.button_updateParking)
-
+        }
 
         binding.chooseLocation.setOnClickListener {
             val mapIntent = Intent(this, MapPickerActivity::class.java)

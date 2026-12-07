@@ -13,12 +13,38 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import android.content.Intent
 import android.widget.Button
+import ie.setu.placemark.main.MainApp
 
 class MapPickerActivity : AppCompatActivity() {
 
     private lateinit var map: MapView
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
+
+    private fun showExistingMarkers() {
+        val app = application as MainApp
+
+        for (parking in app.placemarks.findAll()) {
+            val latitude = parking.latitude ?: continue
+            val longitude = parking.longitude ?: continue
+
+            val savedMarker = Marker(map)
+            savedMarker.position = GeoPoint(latitude, longitude)
+            savedMarker.title = parking.title
+            savedMarker.snippet = getString(
+                R.string.parking_price_display,
+                parking.pricePerHour
+            )
+            savedMarker.setAnchor(
+                Marker.ANCHOR_CENTER,
+                Marker.ANCHOR_BOTTOM
+            )
+
+            map.overlays.add(savedMarker)
+        }
+
+        map.invalidate()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +81,7 @@ class MapPickerActivity : AppCompatActivity() {
         }
 
         map.overlays.add(MapEventsOverlay(receiver))
+        showExistingMarkers()
 
         findViewById<Button>(R.id.confirmLocationButton)
             .setOnClickListener {
