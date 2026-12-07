@@ -13,12 +13,27 @@ import android.view.MenuItem
 import ie.setu.placemark.R
 import androidx.core.content.IntentCompat
 import kotlin.random.Random
+import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
     var placemark = PlacemarkModel()
     var editMode = false
     lateinit var app : MainApp
+
+    private val mapPicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val data = result.data ?: return@registerForActivityResult
+
+            placemark.latitude = data.getDoubleExtra("latitude", 0.0)
+            placemark.longitude = data.getDoubleExtra("longitude", 0.0)
+
+            binding.chooseLocation.setText(R.string.location_selected)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,15 +50,33 @@ class PlacemarkActivity : AppCompatActivity() {
             PlacemarkModel::class.java
         )
 
-        if(markToEdit != null) {
+        if (markToEdit != null) {
             placemark = markToEdit
+
             binding.placemarkTitle.setText(placemark.title)
             binding.placemarkDescription.setText(placemark.description)
             binding.parkingPrice.setText(placemark.pricePerHour.toString())
 
+            if (placemark.latitude != null && placemark.longitude != null) {
+                binding.chooseLocation.setText(R.string.location_selected)
+            }
 
             editMode = true
             binding.btnAdd.setText(R.string.button_updateParking)
+        }
+
+        binding.chooseLocation.setOnClickListener {
+            val mapIntent = Intent(this, MapPickerActivity::class.java)
+
+            val latitude = placemark.latitude
+            val longitude = placemark.longitude
+
+            if (latitude != null && longitude != null) {
+                mapIntent.putExtra("latitude", latitude)
+                mapIntent.putExtra("longitude", longitude)
+            }
+
+            mapPicker.launch(mapIntent)
         }
 
         binding.btnAdd.setOnClickListener{
