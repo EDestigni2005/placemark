@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.placemark.databinding.CardPlacemarkBinding
 import ie.setu.placemark.models.PlacemarkModel
+import ie.setu.placemark.R
 
 
 class PlacemarkAdapter(
@@ -46,6 +47,10 @@ class PlacemarkAdapter(
         fun bind(placemark: PlacemarkModel) {
             binding.placemarkTitle.text = placemark.title
             binding.description.text = placemark.description
+            binding.parkingPrice.text = binding.root.context.getString(
+                R.string.parking_price_display,
+                placemark.pricePerHour
+            )
         }
     }
 }

@@ -39,14 +39,27 @@ class PlacemarkActivity : AppCompatActivity() {
             placemark = markToEdit
             binding.placemarkTitle.setText(placemark.title)
             binding.placemarkDescription.setText(placemark.description)
+            binding.parkingPrice.setText(placemark.pricePerHour.toString())
+
 
             editMode = true
-            binding.btnAdd.text = "Update Parking"
+            binding.btnAdd.setText(R.string.button_updateParking)
         }
 
         binding.btnAdd.setOnClickListener{
             placemark.title = binding.placemarkTitle.text.toString()
             placemark.description = binding.placemarkDescription.text.toString()
+            val price = binding.parkingPrice.text.toString()
+                .trim()
+                .replace(',', '.')
+                .toDoubleOrNull()
+
+            if (price == null || !price.isFinite() || price < 0) {
+                binding.parkingPrice.error = getString(R.string.error_parking_price)
+                return@setOnClickListener
+            }
+
+            placemark.pricePerHour = price
 
             if (placemark.title.isNotEmpty() && placemark.description.isNotEmpty()){
                 if(editMode) {
@@ -60,7 +73,11 @@ class PlacemarkActivity : AppCompatActivity() {
                 finish()
             }
             else{
-                Toast.makeText(applicationContext, "Please Enter a Title", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    R.string.error_parking_details,
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
