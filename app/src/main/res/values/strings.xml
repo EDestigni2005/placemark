@@ -1,9 +1,13 @@
 <resources>
-    <string name="app_name">Placemark</string>
-    <string name="button_addPlacemark">Add Placemark</string>
-    <string name="hint_placemarkTitle">Placemark Title</string>
-    <string name="hint_placemarkDesc">Placemark Description</string>
+    <string name="app_name">Parking Tracker</string>
+    <string name="button_addPlacemark">Save Parking</string>
+    <string name="hint_placemarkTitle">Parking location name</string>
+    <string name="hint_placemarkDesc">Parking notes, e.g. level 2, row B</string>
 
-    <string name="menu_addPlacemark">Add Placemark</string>
+    <string name="menu_addPlacemark">Add Parking</string>
     <string name="menu_cancelPlacemark">Cancel</string>
+
+    <string name="title_parking_list">Saved Parking</string>
+    <string name="button_updateParking">Update Parking</string>
+    <string name="error_parking_details">Please enter a parking name and notes</string>
 </resources>

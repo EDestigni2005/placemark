@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             app:titleTextColor="@color/colorPrimary"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
-            app:title="Placemark Lists"/>
+            app:title="@string/title_parking_list"/>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView

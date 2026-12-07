@@ -26,7 +26,7 @@ class PlacemarkListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityPlacemarkListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.toolbar.title = title
+        binding.toolbar.title = getString(R.string.title_parking_list)
         setSupportActionBar(binding.toolbar)
 
         app = application as MainApp

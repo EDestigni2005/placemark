@@ -41,7 +41,7 @@ class PlacemarkActivity : AppCompatActivity() {
             binding.placemarkDescription.setText(placemark.description)
 
             editMode = true
-            binding.btnAdd.text = "Update Parking"
+            binding.btnAdd.setText(R.string.button_updateParking)
         }
 
         binding.btnAdd.setOnClickListener{
@@ -60,7 +60,11 @@ class PlacemarkActivity : AppCompatActivity() {
                 finish()
             }
             else{
-                Toast.makeText(applicationContext, "Please Enter a Title", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    R.string.error_parking_details,
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
