@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import android.location.LocationManager
 import android.os.CancellationSignal
+import ie.setu.placemark.models.CarParkCatalogue
 
 class MapPickerActivity : AppCompatActivity() {
 
@@ -28,6 +29,7 @@ class MapPickerActivity : AppCompatActivity() {
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
     private var locationRequest: CancellationSignal? = null
+    private val carParkMarkers = ArrayList<Marker>()
 
     private fun showExistingMarkers() {
         val app = application as MainApp
@@ -84,8 +86,8 @@ class MapPickerActivity : AppCompatActivity() {
         map.setMultiTouchControls(true)
         map.overlays.add(CopyrightOverlay(this))
 
-        val latitude = intent.getDoubleExtra("latitude", 52.245954)
-        val longitude = intent.getDoubleExtra("longitude", -7.139539)
+        val latitude = intent.getDoubleExtra("latitude", 52.2570)
+        val longitude = intent.getDoubleExtra("longitude", -7.1080)
 
         val start = GeoPoint(latitude, longitude)
         map.controller.setZoom(16.0)
@@ -109,6 +111,7 @@ class MapPickerActivity : AppCompatActivity() {
 
         map.overlays.add(MapEventsOverlay(receiver))
         showExistingMarkers()
+        showCarParkMarkers(start)
 
         findViewById<Button>(R.id.myLocationButton).setOnClickListener {
             useCurrentLocation()
@@ -125,6 +128,48 @@ class MapPickerActivity : AppCompatActivity() {
                 setResult(RESULT_OK, result)
                 finish()
             }
+    }
+
+    private fun showCarParkMarkers(centre: GeoPoint) {
+        for (oldMarker in carParkMarkers) {
+            oldMarker.closeInfoWindow()
+            map.overlays.remove(oldMarker)
+        }
+        carParkMarkers.clear()
+
+        for (carPark in CarParkCatalogue.carParks) {
+            val point = GeoPoint(
+                carPark.latitude,
+                carPark.longitude
+            )
+
+            val distance = centre.distanceToAsDouble(point)
+
+            if (distance <= 2000.0) {
+                val carParkMarker = Marker(map)
+
+                carParkMarker.position = point
+                carParkMarker.title = "Car park: ${carPark.name}"
+                carParkMarker.snippet =
+                    "${distance.toInt()} m away\n${carPark.priceInfo}"
+
+                carParkMarker.setAnchor(
+                    Marker.ANCHOR_CENTER,
+                    Marker.ANCHOR_BOTTOM
+                )
+
+                map.overlays.add(carParkMarker)
+                carParkMarkers.add(carParkMarker)
+            }
+        }
+
+        map.invalidate()
+
+        Toast.makeText(
+            this,
+            "${carParkMarkers.size} catalogue car parks within 2 km",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     override fun onResume() {
@@ -158,6 +203,7 @@ class MapPickerActivity : AppCompatActivity() {
         map.invalidate()
 
         findViewById<Button>(R.id.confirmLocationButton).isEnabled = true
+        showCarParkMarkers(point)
     }
 
     private fun useCurrentLocation() {
