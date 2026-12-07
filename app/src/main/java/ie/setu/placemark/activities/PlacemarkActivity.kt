@@ -50,19 +50,32 @@ class PlacemarkActivity : AppCompatActivity() {
             PlacemarkModel::class.java
         )
 
-        if(markToEdit != null) {
+        if (markToEdit != null) {
             placemark = markToEdit
+
             binding.placemarkTitle.setText(placemark.title)
             binding.placemarkDescription.setText(placemark.description)
             binding.parkingPrice.setText(placemark.pricePerHour.toString())
 
+            if (placemark.latitude != null && placemark.longitude != null) {
+                binding.chooseLocation.setText(R.string.location_selected)
+            }
 
             editMode = true
             binding.btnAdd.setText(R.string.button_updateParking)
-        }
+
 
         binding.chooseLocation.setOnClickListener {
             val mapIntent = Intent(this, MapPickerActivity::class.java)
+
+            val latitude = placemark.latitude
+            val longitude = placemark.longitude
+
+            if (latitude != null && longitude != null) {
+                mapIntent.putExtra("latitude", latitude)
+                mapIntent.putExtra("longitude", longitude)
+            }
+
             mapPicker.launch(mapIntent)
         }
 

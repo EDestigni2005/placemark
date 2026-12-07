@@ -31,9 +31,16 @@ class MapPickerActivity : AppCompatActivity() {
         map.setMultiTouchControls(true)
         map.overlays.add(CopyrightOverlay(this))
 
-        val start = GeoPoint(52.245954, -7.139539)
+        val latitude = intent.getDoubleExtra("latitude", 52.245954)
+        val longitude = intent.getDoubleExtra("longitude", -7.139539)
+
+        val start = GeoPoint(latitude, longitude)
         map.controller.setZoom(16.0)
         map.controller.setCenter(start)
+
+        if (intent.hasExtra("latitude") && intent.hasExtra("longitude")) {
+            setSelectedPoint(start)
+        }
 
         val receiver = object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(point: GeoPoint): Boolean {
