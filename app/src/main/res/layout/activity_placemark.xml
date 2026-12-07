@@ -84,6 +84,13 @@
                     android:textColorHint="@color/appHint"
                     android:textSize="16sp" />
 
+                <Button
+                    android:id="@+id/chooseLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:text="@string/button_chooseLocation" />
+
 
                 <Button
                     android:id="@+id/btnAdd"

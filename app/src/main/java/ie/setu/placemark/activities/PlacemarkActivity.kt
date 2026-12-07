@@ -13,6 +13,7 @@ import android.view.MenuItem
 import ie.setu.placemark.R
 import androidx.core.content.IntentCompat
 import kotlin.random.Random
+import android.content.Intent
 
 class PlacemarkActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlacemarkBinding
@@ -44,6 +45,11 @@ class PlacemarkActivity : AppCompatActivity() {
 
             editMode = true
             binding.btnAdd.setText(R.string.button_updateParking)
+        }
+
+        binding.chooseLocation.setOnClickListener {
+            val mapIntent = Intent(this, MapPickerActivity::class.java)
+            startActivity(mapIntent)
         }
 
         binding.btnAdd.setOnClickListener{
