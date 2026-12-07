@@ -8,10 +8,15 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.views.overlay.MapEventsOverlay
+import org.osmdroid.views.overlay.Marker
 
 class MapPickerActivity : AppCompatActivity() {
 
     private lateinit var map: MapView
+    private var selectedPoint: GeoPoint? = null
+    private var marker: Marker? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +32,20 @@ class MapPickerActivity : AppCompatActivity() {
         val start = GeoPoint(52.245954, -7.139539)
         map.controller.setZoom(16.0)
         map.controller.setCenter(start)
+
+        val receiver = object : MapEventsReceiver {
+            override fun singleTapConfirmedHelper(point: GeoPoint): Boolean {
+                setSelectedPoint(point)
+                return true
+            }
+
+            override fun longPressHelper(point: GeoPoint): Boolean {
+                setSelectedPoint(point)
+                return true
+            }
+        }
+
+        map.overlays.add(MapEventsOverlay(receiver))
     }
 
     override fun onResume() {
@@ -37,5 +56,24 @@ class MapPickerActivity : AppCompatActivity() {
     override fun onPause() {
         map.onPause()
         super.onPause()
+    }
+
+    private fun setSelectedPoint(point: GeoPoint) {
+        selectedPoint = point
+
+        if (marker == null) {
+            val newMarker = Marker(map)
+            newMarker.setAnchor(
+                Marker.ANCHOR_CENTER,
+                Marker.ANCHOR_BOTTOM
+            )
+
+            map.overlays.add(newMarker)
+            marker = newMarker
+        }
+
+        marker?.position = point
+        marker?.title = "Selected parking location"
+        map.invalidate()
     }
 }
